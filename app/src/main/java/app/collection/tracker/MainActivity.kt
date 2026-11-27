@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -14,18 +15,23 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
 val CONDS = listOf("Mint", "Near mint", "Excellent", "Good", "Fair", "Poor", "For parts")
+// Change this line to change the name shown on the About page.
+const val MADE_BY = "Kiril"
 val REASONS = listOf("Sold", "Traded", "Gifted", "Lost", "Broken", "Other")
 
 data class Item(
@@ -75,7 +81,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val store = Store(this)
-        setContent { AppTheme { App(store) } }
+        setContent {
+            AppTheme {
+                var about by remember { mutableStateOf(false) }
+                Box(Modifier.fillMaxSize()) {
+                    App(store) { about = true }
+                    if (about) AboutScreen { about = false }
+                }
+            }
+        }
     }
 }
 
@@ -93,7 +107,7 @@ fun AppTheme(content: @Composable () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App(store: Store) {
+fun App(store: Store, onAbout: () -> Unit) {
     var all by remember { mutableStateOf(store.load()) }
     var tab by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
@@ -112,7 +126,14 @@ fun App(store: Store) {
     }.sortedBy { it.name.lowercase() }
 
     Scaffold(
-        topBar = { LargeTopAppBar(title = { Text("My collection") }) },
+        topBar = {
+            LargeTopAppBar(
+                title = { Text("My collection") },
+                actions = {
+                    IconButton(onClick = onAbout) { Icon(Icons.Default.Info, contentDescription = "About") }
+                }
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { editing = null; formStatus = status; showForm = true },
@@ -280,4 +301,41 @@ fun FormDialog(init: Item?, forced: String?, onSave: (Item) -> Unit, onDismiss: 
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AboutScreen(onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("About") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        }
+    ) { pad ->
+        Column(
+            Modifier.padding(pad).padding(24.dp).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Collection Tracker", style = MaterialTheme.typography.headlineMedium)
+            Text("Version 1.0", color = muted)
+            Spacer(Modifier.height(16.dp))
+            Text("Made by $MADE_BY", style = MaterialTheme.typography.titleMedium)
+            Text("Built with Claude", color = muted)
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "Everything you add stays on this device. The app works fully offline and never uses the internet.",
+                color = muted, textAlign = TextAlign.Center
+            )
+        }
+    }
 }
