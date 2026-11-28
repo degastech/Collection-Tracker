@@ -23,7 +23,7 @@ The scanner runs on the device through Google's code scanner. The first time you
 Because nothing is synced, uninstalling the app or clearing its storage deletes your data.
 Install
 Open the Releases page of this repo.
-Download app-debug.apk from the latest release.
+Download collection-tracker.apk from the latest release.
 Open it on your phone and allow installs from your browser or file manager if asked.
 
 Requirements
