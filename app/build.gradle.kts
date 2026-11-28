@@ -11,8 +11,8 @@ android {
         applicationId = "app.collection.tracker"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.2"
     }
     signingConfigs {
         getByName("debug") {
@@ -36,4 +36,5 @@ dependencies {
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.activity:activity-compose:1.9.2")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }
